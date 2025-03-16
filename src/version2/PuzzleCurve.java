@@ -27,7 +27,7 @@ public abstract class PuzzleCurve {
     int x, y, x2, y2;
     boolean isLine;
 
-    ArrayList<Point> points = new ArrayList<>();
+    protected ArrayList<Point> points = new ArrayList<>();
 
     public abstract Shape shape();
 
@@ -69,7 +69,7 @@ public abstract class PuzzleCurve {
             Point p5 = points.get(4);
             Point p6 = points.get(5);
             Point p7 = points.get(6);
-            
+
             GeneralPath path = new GeneralPath();
             if (isLine) {
                 path.append(new Line2D.Double(x, y, x2, y2), false);
@@ -131,193 +131,125 @@ public abstract class PuzzleCurve {
 
     }
 
-    public static Shape createPuzzle(Rectangle r) {
-        return PuzzleCurve.createPuzzle(r, false, false, false, false);
-    }
-
-    public static Shape createPuzzle(Rectangle r, boolean up, boolean right, boolean buttom, boolean left) {
-
-        Point p1 = new Point(r.x, r.y);
-        Point p2 = new Point(r.x + r.width, r.y);
-        Point p3 = new Point(r.x + r.width, r.y + r.height);
-        Point p4 = new Point(r.x, r.y + r.height);
-
-        GeneralPath path = new GeneralPath();
-        path.append(new PuzzleCurve.Horizontal(p1.x, p1.y, p2.x, p2.y, up).shape(), true);
-        path.append(new PuzzleCurve.Vertical(p2.x, p2.y, p3.x, p3.y, right).shape(), true);
-        path.append(new PuzzleCurve.Horizontal(p3.x, p3.y, p4.x, p4.y, buttom).shape(), true);
-        path.append(new PuzzleCurve.Vertical(p4.x, p4.y, p1.x, p1.y, left).shape(), true);
-
-        return path;
-
-    }
-
 }
 
 /**
  *
  * @author viljinsky
  */
-class TestShape extends JPanel {
+class TestShape3 extends JPanel {
 
-    int cols = 10, rows = 5;
+    int cols = 5, rows = 8;
     int columnwidth = 60, rowheight = 60;
+
     ArrayList<Shape> shapes = new ArrayList<>();
 
-    public TestShape() {
+    Shape selected = null;
+
+    boolean isRevers(int col, int row) {
+        return (col % 2 + row % 2) % 2 == 1;
+    }
+
+    public Shape createShape(int col, int row) {
+        GeneralPath path = new GeneralPath();
+        Shape left = shapes.get(row + col * rows);
+        Shape up = shapes.get(rows * cols + rows + col * (rows + 1) + row);
+        Shape right = shapes.get(row + (col + 1) * (rows));
+        Shape buttom = shapes.get(rows * cols + rows + col * (rows + 1) + row + 1);
+        if (isRevers(col, row)) {
+            path.append(left, true);
+            path.append(up, true);
+            path.append(right, true);
+            path.append(buttom, true);
+        } else {
+            path.append(left, true);
+            path.append(buttom, true);
+            path.append(right, true);
+            path.append(up, true);
+        }
+        return path;
+    }
+
+    public TestShape3() {
         setPreferredSize(new Dimension(800, 600));
-        for (int col = 0; col < cols; col++) {
+        int x, y, x1, y1;
+        for (int col = 0; col < cols + 1; col++) {
             for (int row = 0; row < rows; row++) {
-                Rectangle r = new Rectangle(col * columnwidth, row * rowheight, columnwidth, rowheight);
-                shapes.add(PuzzleCurve.createPuzzle(r, row == 0, col == cols - 1, row == rows - 1, col == 0));
+                boolean isLine = (col == 0 || col == cols);
+                if (!isRevers(col, row)) {
+                    x = col * columnwidth;
+                    y = row * rowheight;
+                    x1 = col * columnwidth;
+                    y1 = (row + 1) * rowheight;
+                } else {
+                    x1 = col * columnwidth;
+                    y1 = row * rowheight;
+                    x = col * columnwidth;
+                    y = (row + 1) * rowheight;
+                }
+                shapes.add(new PuzzleCurve.Vertical(x, y, x1, y1, isLine).shape());
             }
         }
-    }
-    
-    void drawShape(Graphics g,Shape s){
-        Graphics2D g2 = (Graphics2D)g;
-        g2.setColor(Color.red);
-        g2.fill(s);
-        g2.setColor(Color.blue);
-        g2.draw(s);
-    }
 
-    @Override
-    public void paint(Graphics g) {
-        super.paint(g);
-
-        Graphics2D g2 = (Graphics2D) g;
-        AffineTransform old = g2.getTransform();
-        AffineTransform at = new AffineTransform();
-        at.translate(50, 50);
-        g2.setTransform(at);
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        for (Shape s : shapes) {
-            drawShape(g2, s);
+        for (int col = 0; col < cols; col++) {
+            for (int row = 0; row < rows + 1; row++) {
+                boolean isLine = (row == 0 || row == rows);
+                if (isRevers(col, row)) {
+                    x = col * columnwidth;
+                    y = row * rowheight;
+                    x1 = (col + 1) * columnwidth;
+                    y1 = row * rowheight;
+                } else {
+                    x1 = col * columnwidth;
+                    y1 = row * rowheight;
+                    x = (col + 1) * columnwidth;
+                    y = row * rowheight;
+                }
+                shapes.add(new PuzzleCurve.Horizontal(x, y, x1, y1, isLine).shape());
+            }
         }
-
-        g2.setTransform(old);
-
-        Shape s2 = PuzzleCurve.createPuzzle(new Rectangle(100, 400, 100, 100));//, true, true, true, true);
-        drawShape(g2, s2);
-        g2.draw(s2);
-
-    }
-
-    public static void main(String[] args) {
-        JFrame frame = new JFrame("TestShape");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setContentPane(new TestShape());
-        frame.pack();
-        frame.setLocation(100, 100);
-        frame.setVisible(true);
-    }
-
-}
-
-class TestShape2 extends JPanel {
-
-    ArrayList<Shape> shapes = new ArrayList<>();
-    int columnwidth = 60, rowheight = 60;
-    int cols = 5;
-    int rows = 6;
-
-    Shape tmpShape;
-
-    public TestShape2() {
-        setPreferredSize(new Dimension(800, 600));
 
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 int col = e.getX() / columnwidth;
                 int row = e.getY() / rowheight;
-                tmpShape = null;
+                selected = null;
                 if (col < cols && row < rows) {
-                    tmpShape = createShape(col, row);
-                    repaint();
+                    selected = createShape(col, row);
                 }
+                repaint();
             }
 
         });
-        int x1, x2, y1, y2;
-        for (int col = 0; col < cols + 1; col++) {
-            for (int row = 0; row < rows + 1; row++) {
-                if (col < cols) {
-                    x1 = col * columnwidth;
-                    y1 = row * rowheight;
-                    x2 = (col + 1) * columnwidth;
-                    y2 = row * rowheight;
-                    if (col % 2 + row % 2 == 1) {
-                        shapes.add(new PuzzleCurve.Horizontal(x1, y1, x2, y2, ((row == 0) || (row == rows))).shape());
-                    } else {
-                        shapes.add(new PuzzleCurve.Horizontal(x2, y2, x1, y1, ((row == 0) || (row == rows))).shape());
-                    }
-                }
-            }
-        }
-        for (int col = 0; col < cols + 1; col++) {
-            for (int row = 0; row < rows + 1; row++) {
-                if (row < rows) {
-                    x1 = col * columnwidth;
-                    y1 = row * rowheight;
-                    x2 = col * columnwidth;
-                    y2 = (row + 1) * rowheight;
-                    if (col % 2 + row % 2 == 1) {
-                        shapes.add(new PuzzleCurve.Vertical(x1, y1, x2, y2, ((col == 0) || (col == cols))).shape());
-                    } else {
-                        shapes.add(new PuzzleCurve.Vertical(x2, y2, x1, y1, ((col == 0) || (col == cols))).shape());
-                    }
-                }
-            }
-        }
-    }
 
-    Shape createShape(int col, int row) {
-        GeneralPath path = new GeneralPath();
-
-        int left = cols * rows + cols + col * rows + row,
-                top = col * (rows + 1) + row,
-                right = cols * rows + cols + (col + 1) * rows + row,
-                buttom = col * (rows + 1) + row + 1;
-
-        path.append(shapes.get(top), false);
-        path.append(shapes.get(right), true);
-        path.append(shapes.get(buttom), false);
-        path.append(shapes.get(left), false);
-
-        return path;
     }
 
     @Override
     public void paint(Graphics g) {
         super.paint(g);
         Graphics2D g2 = (Graphics2D) g;
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         for (Shape s : shapes) {
             g2.draw(s);
         }
+        if (selected != null) {
+            AffineTransform old = g2.getTransform();
+            AffineTransform at = new AffineTransform();
+            at.translate(350, 0);
+            g2.setTransform(at);
 
-        AffineTransform old = g2.getTransform();
-        AffineTransform at = new AffineTransform();
-        at.translate(350, 0);
-        g2.setTransform(at);
-
-        if (tmpShape != null) {
-//            tmpShape = shapes.get(47);
             g2.setColor(Color.red);
-//            g2.fill(tmpShape);
+            g2.fill(selected);
             g2.setColor(Color.black);
-            g2.draw(tmpShape);
+            g2.draw(selected);
+            g2.setTransform(old);
         }
-        g2.setTransform(old);
-
     }
 
     public static void main(String[] args) {
-        JFrame frame = new JFrame("Test2");
+        JFrame frame = new JFrame("TestShape3");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setContentPane(new TestShape2());
+        frame.setContentPane(new TestShape3());
         frame.pack();
         frame.setVisible(true);
     }
