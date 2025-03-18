@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-abstract class PuzzleCurve extends ArrayList<Point> {
+class PuzzleCurve extends ArrayList<Point> {
 
     int x, y, x2, y2;
     boolean isLine;
@@ -38,15 +38,17 @@ abstract class PuzzleCurve extends ArrayList<Point> {
 
             int dx = (x2 - x) / 6;
             int dy = (x2 - x) / 3;
+            
+            dy = (int)Math.signum(0.5-Math.random())*dy;
 
             add(new Point(x + dx, y));
-            add(new Point(x + dx + dx + dx, y));
+            add(new Point(x + dx + dx + dx+dx, y));
             add(new Point(x, y + dy));
 
             add(new Point(x + dx + dx + dx, y + dy));
 
             add(new Point(x + dx + dx + dx + dx + dx + dx, y + dy));
-            add(new Point(x + dx + dx + dx, y));
+            add(new Point(x + dx + dx , y));
             add(new Point(x2 - dx, y2));
         }
 
@@ -63,13 +65,15 @@ abstract class PuzzleCurve extends ArrayList<Point> {
 
             int dx = (y2 - y) / 3;
             int dy = (y2 - y) / 6;
+            
+            dx = (int)Math.signum(0.5*Math.random())*dx;
 
             add(new Point(x, y + dy));
-            add(new Point(x, y + 3 * dy));
+            add(new Point(x, y + 4 * dy));
             add(new Point(x + dx, y + dy));
             add(new Point(x + dx, y + 3 * dy));
             add(new Point(x + dx, y + 5 * dy));
-            add(new Point(x, y + 3 * dy));
+            add(new Point(x, y + 2 * dy));
             add(new Point(x2, y2 - dy));
 
         }
@@ -79,6 +83,7 @@ abstract class PuzzleCurve extends ArrayList<Point> {
     public Shape shape() {
 
         GeneralPath path = new GeneralPath();
+        
         Point p1 = get(0);
         Point p2 = get(1);
         Point p3 = get(2);
