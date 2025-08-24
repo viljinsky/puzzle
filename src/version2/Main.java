@@ -4,6 +4,7 @@
  */
 package version2;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -21,6 +22,8 @@ import java.awt.image.ImageObserver;
 import java.util.ArrayList;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
@@ -65,6 +68,51 @@ class Item {
 
         g2.setTransform(old);
 
+    }
+
+}
+
+/**
+ *
+ * @author viljinsky
+ */
+class Puzzles extends ArrayList<Item> implements ImageObserver {
+
+    Slicer slicer;
+
+    public Dimension prefferedSize() {
+        return slicer.prefferedSize();
+    }
+
+    @Override
+    public boolean imageUpdate(Image img, int infoflags, int x, int y, int width, int height) {
+        throw new UnsupportedOperationException("Not supported yet.");
+
+    }
+
+    public Puzzles(int columnwidth, int rowheight) {
+        ImageIcon icon = new ImageIcon(getClass().getClassLoader().getResource("source/background.jpg"));
+
+        int w = icon.getIconWidth();
+        int h = icon.getIconHeight();
+        double k = Math.min((double) 800 / w, (double) 800 / h);
+        w = (int) Math.round(w * k);
+        h = (int) Math.round(h * k);
+        Item.image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics g = Item.image.getGraphics();
+        g.drawImage(icon.getImage(), 0, 0, w, h, this);
+
+        int cols = Item.image.getWidth(this) / columnwidth;
+        int rows = Item.image.getHeight(this) / rowheight;
+
+        slicer = new Slicer(cols, rows, columnwidth, rowheight);
+
+        int dx = slicer.prefferedSize().width;
+        for (int col = 0; col < cols; col++) {
+            for (int row = 0; row < rows; row++) {
+                add(new Item(slicer.createShape(col, row), col, row));
+            }
+        }
     }
 
 }
@@ -123,52 +171,9 @@ class Adapter extends MouseAdapter {
 
 };
 
-/**
- *
- * @author viljinsky
- */
-class Puzzles extends ArrayList<Item> implements ImageObserver {
 
-    Slicer slicer;
 
-    public Dimension prefferedSize() {
-        return slicer.prefferedSize();
-    }
-
-    @Override
-    public boolean imageUpdate(Image img, int infoflags, int x, int y, int width, int height) {
-        throw new UnsupportedOperationException("Not supported yet.");
-
-    }
-
-    public Puzzles(int columnwidth, int rowheight) {
-        ImageIcon icon = new ImageIcon(getClass().getClassLoader().getResource("source/background.jpg"));
-
-        int w = icon.getIconWidth();
-        int h = icon.getIconHeight();
-        double k = Math.min((double) 800 / w, (double) 800 / h);
-        w = (int) Math.round(w * k);
-        h = (int) Math.round(h * k);
-        Item.image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-        Graphics g = Item.image.getGraphics();
-        g.drawImage(icon.getImage(), 0, 0, w, h, this);
-
-        int cols = Item.image.getWidth(this) / columnwidth;
-        int rows = Item.image.getHeight(this) / rowheight;
-
-        slicer = new Slicer(cols, rows, columnwidth, rowheight);
-
-        int dx = slicer.prefferedSize().width;
-        for (int col = 0; col < cols; col++) {
-            for (int row = 0; row < rows; row++) {
-                add(new Item(slicer.createShape(col, row), col, row));
-            }
-        }
-    }
-
-}
-
-class Main extends JPanel implements Runnable {
+public class Main extends JPanel implements Runnable {
 
     Puzzles app = new Puzzles(100, 100);
 
@@ -322,7 +327,7 @@ class Main extends JPanel implements Runnable {
     };
 
     public Main() {
-       //  shufle();
+                
     }
 
     void shufle() {
@@ -359,11 +364,14 @@ class Main extends JPanel implements Runnable {
         }
 
     }
+    
+    JFrame frame;
 
     @Override
     public void run() {
 
-        JFrame frame = new JFrame("Application2");
+        shufle();
+        frame = new JFrame("Application");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setContentPane(this);
         frame.pack();

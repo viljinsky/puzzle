@@ -1,11 +1,14 @@
 package version2;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.geom.AffineTransform;
@@ -13,8 +16,10 @@ import java.awt.geom.CubicCurve2D;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Line2D;
 import java.util.ArrayList;
+import java.util.Collections;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 class PuzzleCurve extends ArrayList<Point> {
 
@@ -38,17 +43,17 @@ class PuzzleCurve extends ArrayList<Point> {
 
             int dx = (x2 - x) / 6;
             int dy = (x2 - x) / 3;
-            
-            dy = (int)Math.signum(0.5-Math.random())*dy;
+
+            dy = (int) Math.signum(0.5 - Math.random()) * dy;
 
             add(new Point(x + dx, y));
-            add(new Point(x + dx + dx + dx+dx, y));
+            add(new Point(x + dx + dx + dx + dx, y));
             add(new Point(x, y + dy));
 
             add(new Point(x + dx + dx + dx, y + dy));
 
             add(new Point(x + dx + dx + dx + dx + dx + dx, y + dy));
-            add(new Point(x + dx + dx , y));
+            add(new Point(x + dx + dx, y));
             add(new Point(x2 - dx, y2));
         }
 
@@ -65,8 +70,8 @@ class PuzzleCurve extends ArrayList<Point> {
 
             int dx = (y2 - y) / 3;
             int dy = (y2 - y) / 6;
-            
-            dx = (int)Math.signum(0.5*Math.random())*dx;
+
+            dx = (int) Math.signum(0.5 * Math.random()) * dx;
 
             add(new Point(x, y + dy));
             add(new Point(x, y + 4 * dy));
@@ -83,7 +88,7 @@ class PuzzleCurve extends ArrayList<Point> {
     public Shape shape() {
 
         GeneralPath path = new GeneralPath();
-        
+
         Point p1 = get(0);
         Point p2 = get(1);
         Point p3 = get(2);
@@ -114,7 +119,15 @@ public class Slicer extends ArrayList<Shape> {
             columnwidth, rowheight;
 
     boolean isRevers(int col, int row) {
-        return (col % 2 + row % 2) % 2 == 1;
+        return (col  + row ) % 2 == 1;
+    }
+
+    public int getWidth() {
+        return cols * columnwidth;
+    }
+
+    public int getHeight() {
+        return rows * rowheight;
     }
 
     public Shape createShape(int col, int row) {
@@ -227,7 +240,7 @@ public class Slicer extends ArrayList<Shape> {
 
         @Override
         public Dimension getPreferredSize() {
-            return new Dimension(slicer.prefferedSize().width*2,slicer.prefferedSize().height);
+            return new Dimension(slicer.prefferedSize().width * 2, slicer.prefferedSize().height);
         }
 
         @Override
